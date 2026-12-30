@@ -3,6 +3,9 @@ import mongoose, { Types } from "mongoose";
 export const USER_ROLES = ["client", "provider", "admin"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+export const APPROVAL_STATUS = ["pending", "approved", "rejected"] as const;
+export type ApprovalStatus = (typeof APPROVAL_STATUS)[number];
+
 export interface IUser {
   name: string;
   email: string;
@@ -10,6 +13,7 @@ export interface IUser {
   phoneNumber: string;
   age?: number;
   role: UserRole;
+  approvalStatus: ApprovalStatus;
   isActive: boolean;
   specialization?: string;
   bio?: string;
@@ -54,6 +58,12 @@ const userSchema = new mongoose.Schema<IUser>(
       default: "client",
       enum: USER_ROLES,
     },
+    approvalStatus: {
+      type: String,
+      enum: APPROVAL_STATUS,
+      default: "approved",
+      required: true,
+    },
     isActive: {
       type: Boolean,
       default: true,
@@ -67,12 +77,15 @@ const userSchema = new mongoose.Schema<IUser>(
       trim: true,
       maxlength: 300,
     },
-    services: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Service",
-      },
-    ],
+    services: {
+      type: [
+        {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Service",
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,
